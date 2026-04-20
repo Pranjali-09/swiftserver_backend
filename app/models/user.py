@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Enum
+from sqlalchemy import Column, Integer, String, Enum as SQLEnum, DateTime
+from sqlalchemy.sql import func
 from app.db.base import Base
 import enum
 
@@ -14,4 +15,6 @@ class User(Base):
     name = Column(String)
     email = Column(String, unique=True, index=True)
     password = Column(String)
-    role = Column(Enum(UserRole), default=UserRole.USER)
+    role = Column(SQLEnum(UserRole), default=UserRole.USER)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())

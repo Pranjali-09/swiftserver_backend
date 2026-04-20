@@ -1,16 +1,32 @@
-from sqlalchemy import Column, Integer, ForeignKey, String
+from sqlalchemy import Column, Integer, ForeignKey, String, Enum as SQLEnum, DateTime
+from sqlalchemy.sql import func
 from app.db.base import Base
+import enum
 
-# pending → confirmed → preparing → out_for_delivery → delivered
+class OrderStatus(str, enum.Enum):
+    PENDING = "pending"
+    CONFIRMED = "confirmed"
+    PREPARING = "preparing"
+    OUT_FOR_DELIVERY = "out_for_delivery"
+    DELIVERED = "delivered"
+
+class PaymentStatus(str, enum.Enum):
+    PENDING = "pending"
+    PAID = "paid"
+    FAILED = "failed"
+
+class PaymentMethod(str, enum.Enum):
+    COD = "COD"
+    UPI = "UPI"
+    CARD = "CARD"
+
 class Order(Base):
     __tablename__ = "orders"
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"))
-    status = Column(String, default="pending")  
-
-    # pending / paid / failed
-    payment_status = Column(String, default="pending") 
-
-    # COD / UPI / CARD 
-    payment_method = Column(String, default="COD")  
+    status = Column(SQLEnum(OrderStatus), default=OrderStatus.PENDING)  
+    payment_status = Column(SQLEnum(PaymentStatus), default=PaymentStatus.PENDING) 
+    payment_method = Column(SQLEnum(PaymentMethod), default=PaymentMethod.COD)  
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
