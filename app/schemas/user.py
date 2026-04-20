@@ -1,9 +1,14 @@
 from pydantic import BaseModel, EmailStr
 from enum import Enum
 
-class UserRole(str, Enum):
-    USER = "user"
-    RESTAURANT_OWNER = "restaurant_owner"
+from app.models.user import UserRole
+
+# We can reuse UserRole directly from models instead of duplicating it,
+# but if needed standalone, it should match:
+# class UserRole(str, Enum):
+#     USER = "user"
+#     OWNER = "owner"
+#     ADMIN = "admin"
 
 class UserCreate(BaseModel):
     name: str
